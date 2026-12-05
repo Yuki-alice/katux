@@ -45,7 +45,7 @@ jobs:
           path: katux-windows-x64.zip
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
