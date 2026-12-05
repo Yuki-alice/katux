@@ -62,7 +62,11 @@ cmake --build build-release
 ~/Qt/6.8.3/macos/bin/macdeployqt build-release/katux.app -dmg
 ```
 
-正式发布由 GitHub Actions 完成（见 `.github/workflows/build.yml`）：推送 `v*` 标签即自动生成 Windows zip 与 macOS dmg。
+Windows 版需在 Windows 上构建（Qt 6.8.3 `win64_msvc2022_64` + VS 2022 Build Tools），然后：
+
+```powershell
+windeployqt --release --no-translations --no-opengl-sw --no-system-d3d-compiler --no-quick-import --compiler-runtime dist\katux\katux.exe
+```
 
 ## 6. 未签名应用的放行
 
@@ -75,4 +79,4 @@ cmake --build build-release
 - 快捷键用 `QKeySequence::StandardKey`，Cmd/Ctrl 自动映射。
 - 路径一律用 `QDir` / `QFileInfo`，不要手拼 `/`；注意中文路径与 Windows 文件锁。
 - 不硬编码字体与像素尺寸；在 Windows 125%/150% 缩放下检查布局。
-- 每个里程碑在工位 Windows 机器上实测 CI 产物。
+- 每个里程碑在工位 Windows 机器上构建并实测。

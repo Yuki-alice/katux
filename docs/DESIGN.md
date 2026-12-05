@@ -26,7 +26,7 @@
 | Markdown 预览 | md4c → HTML → `QTextBrowser`（可选） | 轻量；公式先以源码显示，后续再议 |
 | 网络 | `QNetworkAccessManager` | DOI → Crossref / arXiv 元数据 |
 | 构建 | CMake + Ninja | |
-| CI | GitHub Actions（Windows MSVC + macOS Universal） | 单台 Mac 即可发布双平台 |
+| 打包 | `macdeployqt` / `windeployqt` 本地打包 | Windows 版在 Windows 机器上构建 |
 
 Qt 最低版本：**6.8 LTS**（macOS 12+，Windows 10+）。
 
@@ -118,7 +118,7 @@ doi: 10.48550/arXiv.1706.03762
 
 | 里程碑 | 内容 |
 |---|---|
-| **M0 骨架** | CMake 工程、主窗口分栏、打开 PDF、编辑并保存 .md、CI 双平台产物 |
+| **M0 骨架** | CMake 工程、主窗口分栏、打开 PDF、编辑并保存 .md |
 | **M1 文献库** | SQLite 模式、导入 PDF、列表/搜索/标签、citekey 生成 |
 | **M2 阅读+笔记** | 页面缓存、高亮层、摘录到笔记、页码回跳、自动保存 |
 | **M3 元数据** | DOI/arXiv 识别与抓取、BibTeX/CSL-JSON 导出 |
@@ -130,5 +130,5 @@ doi: 10.48550/arXiv.1706.03762
 | 风险 | 对策 |
 |---|---|
 | QtPdf 高亮/批注 API 有限 | 高亮自绘覆盖层，存库不写回 PDF；必要时抽象 `PdfEngine` 换 MuPDF（需转 AGPL，慎重） |
-| Mac 开发、Windows 使用的差异（DPI、字体、路径） | 工位机作为主测试机；CI 产物每次实测 |
+| Mac 开发、Windows 使用的差异（DPI、字体、路径） | 工位机作为主测试机；每个里程碑在 Windows 上构建实测 |
 | macOS 未签名被 Gatekeeper 拦截 | README 说明放行方法；后续视情况签名公证 |
