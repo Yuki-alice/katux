@@ -1,0 +1,95 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          modules: qtpdf
+          cache: true
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure & build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Deploy (portable zip)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/katux | Out-Null
+          Copy-Item build/katux.exe dist/katux/
+          windeployqt --release --no-translations --no-opengl-sw --no-system-d3d-compiler --no-quick-import --compiler-runtime dist/katux/katux.exe
+          Compress-Archive -Path dist/katux -DestinationPath katux-windows-x64.zip
+          "{0:N1} MB" -f ((Get-Item katux-windows-x64.zip).Length / 1MB)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: katux-windows-x64
+          path: katux-windows-x64.zip
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: mac
+          arch: clang_64
+          modules: qtpdf
+          cache: true
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Configure & build (Universal)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build
+
+      - name: Deploy (dmg)
+        run: |
+          macdeployqt build/katux.app -dmg
+          mv build/katux.dmg katux-macos-universal.dmg
+          du -h katux-macos-universal.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: katux-macos-universal
+          path: katux-macos-universal.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            katux-windows-x64.zip
+            katux-macos-universal.dmg
